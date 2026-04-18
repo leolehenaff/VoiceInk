@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Use the CLI against the checked-out tree instead of gitleaks-action.
+      # The action is brittle on force-push ranges and on Dependabot PR tokens.
+      - name: Install Gitleaks
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz
+          chmod +x gitleaks
+
+      - name: Gitleaks
+        run: |
+          scan_dir="$(mktemp -d)"
+          git archive --format=tar HEAD | tar -xf - -C "$scan_dir"
+          ./gitleaks dir "$scan_dir" --redact --exit-code 1 --no-banner
+
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Select Xcode 16.3
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "16.3"
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Build debug
+        run: swift build -v
+
+      - name: Test
+        run: swift test -v
+
+      - name: Build release
+        run: swift build -c release -v

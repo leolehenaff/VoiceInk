@@ -1,0 +1,35 @@
+# Swift / SPM
+.build/
+Package.resolved
+.swiftpm/
+
+# App bundle
+*.app
+
+# Xcode (au cas où)
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+*.xcscmblueprint
+
+# macOS
+.DS_Store
+._*
+
+# IDE
+*.swp
+*~
+.vscode/
+
+
+# Environment
+.env
+.env.*
+Certificats.p12
+
+# Claude Code skills + agents
+skills/
+skills-lock.json
+.claude/
+.agents/
