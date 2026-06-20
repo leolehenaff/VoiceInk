@@ -7,7 +7,7 @@ let package = Package(
         .macOS(.v14)
     ],
     dependencies: [
-        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts.git", from: "2.4.0")
+        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts.git", from: "3.0.1")
     ],
     targets: [
         .executableTarget(
